@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drill Bilangan Eksponen</title>
+
+  <!-- MathJax digunakan agar penulisan matematika tampil rapi. -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #152033;
+      --muted: #65738a;
+      --line: #dfe6f0;
+      --primary: #3457d5;
+      --primary-dark: #233fa7;
+      --primary-soft: #e9eeff;
+      --success: #14804a;
+      --success-soft: #e8f7ef;
+      --danger: #c23232;
+      --danger-soft: #fdecec;
+      --warning: #9a6300;
+      --warning-soft: #fff4d8;
+      --purple: #7137b8;
+      --purple-soft: #f1e8fb;
+      --shadow: 0 18px 45px rgba(28, 45, 82, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 8% 8%, rgba(52, 87, 213, 0.13), transparent 25%),
+        radial-gradient(circle at 95% 88%, rgba(113, 55, 184, 0.11), transparent 24%),
+        var(--bg);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      color: white;
+      font-size: 24px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      box-shadow: 0 10px 25px rgba(52, 87, 213, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 13px;
+      padding: 11px 16px;
+      font-weight: 800;
+      transition: transform 0.18s ease, filter 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); filter: brightness(0.98); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none; }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(223, 230, 240, 0.92);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .intro-panel { padding: clamp(24px, 4vw, 42px); }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .intro-panel h2 {
+      margin: 16px 0 12px;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+    }
+
+    .intro-panel h2 span { color: var(--primary); }
+
+    .intro-panel > p {
+      margin: 0;
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .feature {
+      padding: 14px;
+      border-radius: 15px;
+      background: #f8faff;
+      border: 1px solid var(--line);
+    }
+
+    .feature strong { display: block; margin-bottom: 4px; }
+    .feature small { color: var(--muted); line-height: 1.45; }
+
+    .setup-panel { padding: 24px; }
+    .setup-panel h3 { margin: 0 0 5px; font-size: 1.15rem; }
+    .setup-panel > p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+
+    .topic-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .topic-option {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      background: white;
+      transition: border 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .topic-option:hover { transform: translateY(-1px); border-color: #b9c6ee; }
+    .topic-option:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+    .topic-option input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    .topic-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #f1f4fa;
+      font-weight: 900;
+    }
+
+    .topic-copy strong { display: block; }
+    .topic-copy small { color: var(--muted); }
+    .topic-tag { color: var(--primary-dark); font-size: 0.76rem; font-weight: 800; }
+
+    .setup-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(52,87,213,.10); }
+
+    .full { width: 100%; }
+
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sidebar {
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .stat {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfcff;
+    }
+
+    .stat span { display: block; color: var(--muted); font-size: .76rem; margin-bottom: 4px; }
+    .stat strong { font-size: 1.15rem; }
+
+    .progress-wrap { margin: 18px 0; }
+    .progress-head { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; margin-bottom: 8px; }
+    .progress-bar { height: 10px; border-radius: 99px; overflow: hidden; background: #e8edf5; }
+    .progress-fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--purple)); transition: width .35s ease; }
+
+    .selected-topics {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-top: 8px;
+    }
+
+    .selected-topics h4 { margin: 0 0 10px; font-size: .86rem; }
+    .mini-topic { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; color: var(--muted); font-size: .82rem; }
+    .mini-topic b { color: var(--text); }
+
+    .question-card { padding: clamp(20px, 4vw, 34px); min-height: 620px; }
+
+    .question-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; font-size: .78rem; font-weight: 900; }
+    .badge-topic { background: var(--primary-soft); color: var(--primary-dark); }
+    .badge-easy { background: var(--success-soft); color: var(--success); }
+    .badge-medium { background: var(--warning-soft); color: var(--warning); }
+    .badge-hard { background: var(--purple-soft); color: var(--purple); }
+
+    .question-number { color: var(--muted); font-weight: 800; font-size: .9rem; white-space: nowrap; }
+
+    .question-prompt {
+      font-size: clamp(1.18rem, 2.3vw, 1.55rem);
+      line-height: 1.65;
+      font-weight: 750;
+      margin: 0 0 22px;
+    }
+
+    .graph-area {
+      display: none;
+      margin: 0 0 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+      background: #fcfdff;
+    }
+
+    .graph-area.visible { display: block; }
+    .graph-formula {
+      margin: 0 0 10px;
+      padding: 0 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    #graphCanvas { display: block; width: 100%; height: 310px; border-radius: 12px; background: white; }
+
+    .answer-area { display: grid; gap: 11px; }
+
+    .choice {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      background: white;
+      color: var(--text);
+      text-align: left;
+      transition: border .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .choice:hover:not(:disabled) { border-color: #aebce8; transform: translateY(-1px); }
+    .choice-letter { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #f0f3f9; font-weight: 900; }
+    .choice.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .choice.correct { border-color: var(--success); background: var(--success-soft); }
+    .choice.wrong { border-color: var(--danger); background: var(--danger-soft); }
+
+    .input-answer {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-answer input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    .input-answer input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(52,87,213,.10); }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      border-radius: 17px;
+      padding: 16px;
+      line-height: 1.65;
+    }
+
+    .feedback.visible { display: block; }
+    .feedback.correct { background: var(--success-soft); border: 1px solid #b9e4cd; }
+    .feedback.wrong { background: var(--danger-soft); border: 1px solid #f1c0c0; }
+    .feedback h4 { margin: 0 0 6px; }
+    .feedback p { margin: 0; }
+
+    .question-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .result-panel {
+      padding: clamp(24px, 5vw, 48px);
+      text-align: center;
+    }
+
+    .result-icon {
+      width: 86px;
+      height: 86px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--primary-soft), var(--purple-soft));
+      font-size: 42px;
+    }
+
+    .result-panel h2 { margin: 0 0 8px; font-size: clamp(1.8rem, 4vw, 2.8rem); }
+    .result-panel > p { margin: 0 auto 24px; color: var(--muted); max-width: 620px; }
+
+    .result-score {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 18px 26px;
+      border-radius: 20px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      margin-bottom: 24px;
+    }
+
+    .result-score strong { font-size: 2.4rem; }
+
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 650px;
+      margin: 0 auto 24px;
+    }
+
+    .result-box { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+    .result-box span { display: block; color: var(--muted); font-size: .8rem; margin-bottom: 5px; }
+    .result-box strong { font-size: 1.3rem; }
+
+    .result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 99;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: #172033;
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 14px 34px rgba(0,0,0,.2);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 900px) {
+      .hero, .quiz-layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .sidebar .selected-topics { display: none; }
+      .question-card { min-height: 0; }
+    }
+
+    @media (max-width: 620px) {
+      .app-shell { width: min(100% - 16px, 1180px); padding-top: 10px; }
+      .topbar { align-items: flex-start; }
+      .brand p { display: none; }
+      .top-actions .btn { padding: 9px 11px; }
+      .feature-row, .result-breakdown { grid-template-columns: 1fr; }
+      .setup-controls { grid-template-columns: 1fr; }
+      .question-top { flex-direction: column; }
+      .input-answer { flex-direction: column; }
+      .question-actions { flex-direction: column-reverse; }
+      .question-actions .btn { width: 100%; }
+      #graphCanvas { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">aˣ</div>
+        <div>
+          <h1>Drill Bilangan Eksponen</h1>
+          <p>Latihan adaptif untuk materi eksponen SMA</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-soft" id="homeBtn" type="button">Beranda</button>
+        <button class="btn btn-danger-soft" id="resetBtn" type="button">Reset</button>
+      </div>
+    </header>
+
+    <section id="startScreen" class="screen active">
+      <div class="hero">
+        <article class="panel intro-panel">
+          <span class="eyebrow">⚡ Belajar lewat latihan acak</span>
+          <h2>Kuasai eksponen, <span>satu soal</span> setiap langkah.</h2>
+          <p>
+            Pilih materi yang ingin dilatih. Tingkat kesulitan tidak perlu dipilih di awal;
+            setiap soal akan tampil secara acak dengan badge <b>Mudah</b>, <b>Sedang</b>, atau <b>Sulit</b>.
+          </p>
+
+          <div class="feature-row">
+            <div class="feature">
+              <strong>Soal Acak</strong>
+              <small>Angka dan bentuk soal berubah setiap sesi.</small>
+            </div>
+            <div class="feature">
+              <strong>Pembahasan</strong>
+              <small>Jawaban dijelaskan setelah diperiksa.</small>
+            </div>
+            <div class="feature">
+              <strong>Grafik</strong>
+              <small>Fungsi eksponen digambar langsung pada canvas.</small>
+            </div>
+          </div>
+        </article>
+
+        <aside class="panel setup-panel">
+          <h3>Pilih materi latihan</h3>
+          <p>Pilih satu atau beberapa materi.</p>
+
+          <div class="topic-list" id="topicList">
+            <label class="topic-option">
+              <input type="checkbox" value="definition" checked />
+              <span class="topic-icon">1</span>
+              <span class="topic-copy"><strong>Definisi Eksponen</strong><small>Basis, pangkat, dan nilai bilangan berpangkat</small></span>
+              <span class="topic-tag">Konsep</span>
+            </label>
+            <label class="topic-option">
+              <input type="checkbox" value="properties" checked />
+              <span class="topic-icon">2</span>
+              <span class="topic-copy"><strong>Sifat-Sifat Eksponen</strong><small>Perkalian, pembagian, pangkat nol dan negatif</small></span>
+              <span class="topic-tag">Operasi</span>
+            </label>
+            <label class="topic-option">
+              <input type="checkbox" value="equations" checked />
+              <span class="topic-icon">3</span>
+              <span class="topic-copy"><strong>Persamaan Eksponen</strong><small>Menentukan nilai variabel pada persamaan</small></span>
+              <span class="topic-tag">Aljabar</span>
+            </label>
+            <label class="topic-option">
+              <input type="checkbox" value="functions" checked />
+              <span class="topic-icon">4</span>
+              <span class="topic-copy"><strong>Fungsi Eksponen</strong><small>Nilai fungsi, domain, range, dan karakteristik</small></span>
+              <span class="topic-tag">Fungsi</span>
+            </label>
+            <label class="topic-option">
+              <input type="checkbox" value="graphs" checked />
+              <span class="topic-icon">5</span>
+              <span class="topic-copy"><strong>Grafik Fungsi</strong><small>Pertumbuhan, peluruhan, titik potong, dan asimtot</small></span>
+              <span class="topic-tag">Visual</span>
+            </label>
+          </div>
+
+          <div class="setup-controls">
+            <div class="field">
+              <label for="questionCount">Jumlah soal</label>
+              <input id="questionCount" type="number" min="5" max="50" value="15" />
+            </div>
+            <div class="field">
+              <label for="playerName">Nama pemain</label>
+              <input id="playerName" type="text" maxlength="24" placeholder="Opsional" />
+            </div>
+          </div>
+
+          <button class="btn btn-primary full" id="startBtn" type="button">Mulai Drill</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="quizScreen" class="screen">
+      <div class="quiz-layout">
+        <aside class="panel sidebar">
+          <div class="stat-grid">
+            <div class="stat"><span>Skor</span><strong id="scoreText">0</strong></div>
+            <div class="stat"><span>Streak</span><strong id="streakText">0 🔥</strong></div>
+            <div class="stat"><span>Benar</span><strong id="correctText">0</strong></div>
+            <div class="stat"><span>Salah</span><strong id="wrongText">0</strong></div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-head"><span>Progres</span><span id="progressText">0/0</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+
+          <div class="selected-topics">
+            <h4>Materi aktif</h4>
+            <div id="selectedTopicsList"></div>
+          </div>
+        </aside>
+
+        <article class="panel question-card">
+          <div class="question-top">
+            <div class="badge-row">
+              <span class="badge badge-topic" id="topicBadge">Materi</span>
+              <span class="badge badge-easy" id="difficultyBadge">Mudah</span>
+            </div>
+            <div class="question-number" id="questionNumber">Soal 1</div>
+          </div>
+
+          <div class="question-prompt" id="questionPrompt"></div>
+
+          <div class="graph-area" id="graphArea">
+            <div class="graph-formula" id="graphFormula"></div>
+            <canvas id="graphCanvas" width="900" height="360" aria-label="Grafik fungsi eksponen"></canvas>
+          </div>
+
+          <div class="answer-area" id="answerArea"></div>
+
+          <div class="feedback" id="feedbackBox">
+            <h4 id="feedbackTitle"></h4>
+            <p id="feedbackText"></p>
+          </div>
+
+          <div class="question-actions">
+            <button class="btn btn-soft" id="skipBtn" type="button">Lewati</button>
+            <button class="btn btn-primary" id="checkBtn" type="button">Periksa Jawaban</button>
+            <button class="btn btn-primary" id="nextBtn" type="button" style="display:none">Soal Berikutnya</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen">
+      <article class="panel result-panel">
+        <div class="result-icon">🏆</div>
+        <h2 id="resultTitle">Latihan selesai!</h2>
+        <p id="resultMessage">Teruskan latihan agar pemahamanmu semakin kuat.</p>
+
+        <div class="result-score">
+          <strong id="finalScore">0</strong><span>poin</span>
+        </div>
+
+        <div class="result-breakdown">
+          <div class="result-box"><span>Jawaban benar</span><strong id="finalCorrect">0</strong></div>
+          <div class="result-box"><span>Akurasi</span><strong id="finalAccuracy">0%</strong></div>
+          <div class="result-box"><span>Streak terbaik</span><strong id="finalBestStreak">0</strong></div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="retryBtn" type="button">Ulangi Pengaturan</button>
+          <button class="btn btn-soft" id="sameTopicsBtn" type="button">Latihan Lagi</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    'use strict';
+
+    const TOPICS = {
+      definition: 'Definisi Eksponen',
+      properties: 'Sifat-Sifat Eksponen',
+      equations: 'Persamaan Eksponen',
+      functions: 'Fungsi Eksponen',
+      graphs: 'Grafik Fungsi'
+    };
+
+    const DIFFICULTY = {
+      easy: { label: 'Mudah', className: 'badge-easy', points: 10 },
+      medium: { label: 'Sedang', className: 'badge-medium', points: 15 },
+      hard: { label: 'Sulit', className: 'badge-hard', points: 25 }
+    };
+
+    const state = {
+      selectedTopics: [],
+      totalQuestions: 15,
+      currentIndex: 0,
+      currentQuestion: null,
+      selectedChoice: null,
+      answered: false,
+      score: 0,
+      correct: 0,
+      wrong: 0,
+      skipped: 0,
+      streak: 0,
+      bestStreak: 0,
+      topicStats: {},
+      playerName: ''
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+    const elements = {
+      screens: $$('.screen'),
+      startScreen: $('#startScreen'),
+      quizScreen: $('#quizScreen'),
+      resultScreen: $('#resultScreen'),
+      startBtn: $('#startBtn'),
+      resetBtn: $('#resetBtn'),
+      homeBtn: $('#homeBtn'),
+      retryBtn: $('#retryBtn'),
+      sameTopicsBtn: $('#sameTopicsBtn'),
+      checkBtn: $('#checkBtn'),
+      nextBtn: $('#nextBtn'),
+      skipBtn: $('#skipBtn'),
+      answerArea: $('#answerArea'),
+      questionPrompt: $('#questionPrompt'),
+      questionNumber: $('#questionNumber'),
+      topicBadge: $('#topicBadge'),
+      difficultyBadge: $('#difficultyBadge'),
+      graphArea: $('#graphArea'),
+      graphFormula: $('#graphFormula'),
+      graphCanvas: $('#graphCanvas'),
+      feedbackBox: $('#feedbackBox'),
+      feedbackTitle: $('#feedbackTitle'),
+      feedbackText: $('#feedbackText'),
+      scoreText: $('#scoreText'),
+      streakText: $('#streakText'),
+      correctText: $('#correctText'),
+      wrongText: $('#wrongText'),
+      progressText: $('#progressText'),
+      progressFill: $('#progressFill'),
+      selectedTopicsList: $('#selectedTopicsList'),
+      toast: $('#toast')
+    };
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function shuffle(items) {
+      const output = [...items];
+      for (let i = output.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [output[i], output[j]] = [output[j], output[i]];
+      }
+      return output;
+    }
+
+    function formatNumber(value) {
+      if (Number.isInteger(value)) return String(value);
+      return String(Number(value.toFixed(5)));
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function showScreen(screen) {
+      elements.screens.forEach((item) => item.classList.remove('active'));
+      screen.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(message) {
+      elements.toast.textContent = message;
+      elements.toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => elements.toast.classList.remove('show'), 1800);
+    }
+
+    function renderMath(container = document.body) {
+      if (window.MathJax?.typesetPromise) {
+        window.MathJax.typesetClear?.([container]);
+        window.MathJax.typesetPromise([container]).catch(() => {});
+      }
+    }
+
+    function getSelectedTopics() {
+      return $$('#topicList input:checked').map((input) => input.value);
+    }
+
+    function weightedDifficulty() {
+      const roll = Math.random();
+      if (roll < 0.38) return 'easy';
+      if (roll < 0.76) return 'medium';
+      return 'hard';
+    }
+
+    function makeChoices(correct, distractors) {
+      const unique = [];
+      [correct, ...distractors].forEach((item) => {
+        const key = String(item);
+        if (!unique.some((value) => String(value) === key)) unique.push(item);
+      });
+      while (unique.length < 4) unique.push(`${correct} ${unique.length}`);
+      return shuffle(unique.slice(0, 4));
+    }
+
+    function generateDefinitionQuestion(difficulty) {
+      if (difficulty === 'easy') {
+        const base = randomInt(2, 9);
+        const exponent = randomInt(2, 5);
+        const askBase = Math.random() < 0.5;
+        const correct = askBase ? String(base) : String(exponent);
+        return {
+          topic: 'definition', difficulty, type: 'choice',
+          prompt: askBase
+            ? `Pada bentuk \\(${base}^{${exponent}}\\), bilangan yang menjadi <b>basis</b> adalah ....`
+            : `Pada bentuk \\(${base}^{${exponent}}\\), bilangan yang menjadi <b>pangkat</b> adalah ....`,
+          choices: makeChoices(correct, [String(exponent), String(base + 1), String(exponent + 1)]),
+          answer: correct,
+          explanation: `Pada \\(a^n\\), \\(a\\) disebut basis dan \\(n\\) disebut pangkat. Jadi jawabannya adalah \\(${correct}\\).`
+        };
+      }
+
+      if (difficulty === 'medium') {
+        const base = randomInt(2, 6);
+        const exponent = randomInt(3, 5);
+        const value = base ** exponent;
+        return {
+          topic: 'definition', difficulty, type: 'input',
+          prompt: `Hitung nilai dari \\(${base}^{${exponent}}\\).`,
+          answer: String(value),
+          explanation: `\\(${base}^{${exponent}}=${Array(exponent).fill(base).join('\\times')}=${value}\\).`
+        };
+      }
+
+      const base = randomInt(2, 5);
+      const exponent = randomInt(3, 5);
+      const expanded = Array(exponent).fill(base).join('\\times ');
+      const correct = `\\(${base}^{${exponent}}\\)`;
+      return {
+        topic: 'definition', difficulty, type: 'choice',
+        prompt: `Bentuk eksponen yang tepat untuk perkalian berulang \\(${expanded}\\) adalah ....`,
+        choices: makeChoices(correct, [
+          `\\(${exponent}^{${base}}\\)`,
+          `\\(${base}\\times ${exponent}\\)`,
+          `\\(${base}^{${exponent - 1}}\\)`
+        ]),
+        answer: correct,
+        explanation: `Faktor \\(${base}\\) muncul sebanyak \\(${exponent}\\) kali, sehingga bentuknya \\(${base}^{${exponent}}\\).`
+      };
+    }
+
+    function generatePropertiesQuestion(difficulty) {
+      const variants = difficulty === 'easy'
+        ? ['multiply', 'powerZero']
+        : difficulty === 'medium'
+          ? ['divide', 'powerPower', 'negative']
+          : ['combined', 'fractionNegative'];
+      const variant = pick(variants);
+
+      if (variant === 'multiply') {
+        const base = randomInt(2, 8), m = randomInt(2, 6), n = randomInt(2, 6);
+        const answer = String(m + n);
+        return {
+          topic: 'properties', difficulty, type: 'input',
+          prompt: `Sederhanakan \\(${base}^{${m}}\\times ${base}^{${n}}=${base}^{p}\\). Tentukan nilai \\(p\\).`,
+          answer,
+          explanation: `Untuk basis sama, pangkat dijumlahkan: \\(a^m\\times a^n=a^{m+n}\\). Jadi \\(p=${m}+${n}=${answer}\\).`
+        };
+      }
+
+      if (variant === 'powerZero') {
+        const base = randomInt(2, 20);
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Nilai dari \\(${base}^{0}\\) adalah ....`,
+          choices: makeChoices('1', ['0', String(base), String(-base)]),
+          answer: '1',
+          explanation: `Setiap bilangan bukan nol yang berpangkat nol bernilai \\(1\\), sehingga \\(${base}^{0}=1\\).`
+        };
+      }
+
+      if (variant === 'divide') {
+        const base = randomInt(2, 7), n = randomInt(2, 5), m = randomInt(n + 1, n + 6);
+        const answer = String(m - n);
+        return {
+          topic: 'properties', difficulty, type: 'input',
+          prompt: `Sederhanakan \\(\\dfrac{${base}^{${m}}}{${base}^{${n}}}=${base}^{p}\\). Tentukan \\(p\\).`,
+          answer,
+          explanation: `Untuk pembagian dengan basis sama, pangkat dikurangkan: \\(a^m:a^n=a^{m-n}\\). Jadi \\(p=${m}-${n}=${answer}\\).`
+        };
+      }
+
+      if (variant === 'powerPower') {
+        const base = randomInt(2, 6), m = randomInt(2, 4), n = randomInt(2, 4);
+        const answer = String(m * n);
+        return {
+          topic: 'properties', difficulty, type: 'input',
+          prompt: `Jika \\(( ${base}^{${m}} )^{${n}}=${base}^{p}\\), tentukan nilai \\(p\\).`,
+          answer,
+          explanation: `Pangkat dipangkatkan berarti pangkat dikalikan: \\((a^m)^n=a^{mn}\\). Jadi \\(p=${m}\\times${n}=${answer}\\).`
+        };
+      }
+
+      if (variant === 'negative') {
+        const base = randomInt(2, 9), exponent = randomInt(1, 4);
+        const correct = `\\(\\dfrac{1}{${base}^{${exponent}}}\\)`;
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Bentuk dengan pangkat positif dari \\(${base}^{-${exponent}}\\) adalah ....`,
+          choices: makeChoices(correct, [
+            `\\(-${base}^{${exponent}}\\)`,
+            `\\(\\dfrac{1}{-${base}^{${exponent}}}\\)`,
+            `\\(${exponent}^{-${base}}\\)`
+          ]),
+          answer: correct,
+          explanation: `Sifat pangkat negatif adalah \\(a^{-n}=\\dfrac{1}{a^n}\\). Jadi \\(${base}^{-${exponent}}=\\dfrac{1}{${base}^{${exponent}}}\\).`
+        };
+      }
+
+      if (variant === 'fractionNegative') {
+        const numerator = randomInt(2, 5), denominator = randomInt(numerator + 1, 9), exponent = randomInt(2, 3);
+        const num = denominator ** exponent;
+        const den = numerator ** exponent;
+        const correct = `\\(\\dfrac{${num}}{${den}}\\)`;
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Nilai dari \\(\\left(\\dfrac{${numerator}}{${denominator}}\\right)^{-${exponent}}\\) adalah ....`,
+          choices: makeChoices(correct, [
+            `\\(\\dfrac{${den}}{${num}}\\)`,
+            `\\(-\\dfrac{${num}}{${den}}\\)`,
+            `\\(\\dfrac{${denominator * exponent}}{${numerator * exponent}}\\)`
+          ]),
+          answer: correct,
+          explanation: `Pangkat negatif membalik pecahan: \\(\\left(\\frac{a}{b}\\right)^{-n}=\\left(\\frac{b}{a}\\right)^n\\). Hasilnya \\(\\frac{${denominator}^{${exponent}}}{${numerator}^{${exponent}}}=\\frac{${num}}{${den}}\\).`
+        };
+      }
+
+      const base = randomInt(2, 5);
+      const a = randomInt(3, 6), b = randomInt(1, a - 1), c = randomInt(2, 4);
+      const answer = String((a - b) * c);
+      return {
+        topic: 'properties', difficulty, type: 'input',
+        prompt: `Sederhanakan \\(\\left(\\dfrac{${base}^{${a}}}{${base}^{${b}}}\\right)^{${c}}=${base}^{p}\\). Tentukan \\(p\\).`,
+        answer,
+        explanation: `Di dalam kurung: \\(${base}^{${a}-${b}}=${base}^{${a-b}}\\). Kemudian dipangkatkan \\(${c}\\): \\(${base}^{(${a-b})${c}}=${base}^{${answer}}\\).`
+      };
+    }
+
+    function generateEquationQuestion(difficulty) {
+      if (difficulty === 'easy') {
+        const base = randomInt(2, 7), x = randomInt(1, 7);
+        return {
+          topic: 'equations', difficulty, type: 'input',
+          prompt: `Tentukan nilai \\(x\\) jika \\(${base}^{x}=${base}^{${x}}\\).`,
+          answer: String(x),
+          explanation: `Karena kedua ruas mempunyai basis sama, pangkatnya sama. Jadi \\(x=${x}\\).`
+        };
+      }
+
+      if (difficulty === 'medium') {
+        const base = pick([2, 3, 5]);
+        const solution = randomInt(1, 6);
+        const shift = randomInt(1, 5);
+        const targetExp = solution + shift;
+        return {
+          topic: 'equations', difficulty, type: 'input',
+          prompt: `Tentukan \\(x\\) yang memenuhi \\(${base}^{x+${shift}}=${base}^{${targetExp}}\\).`,
+          answer: String(solution),
+          explanation: `Basis sama, sehingga \\(x+${shift}=${targetExp}\\). Maka \\(x=${targetExp}-${shift}=${solution}\\).`
+        };
+      }
+
+      const base = pick([2, 3, 5]);
+      const solution = randomInt(1, 5);
+      const leftCoef = randomInt(2, 4);
+      const rightCoef = randomInt(1, leftCoef - 1);
+      const leftConst = randomInt(0, 4);
+      const rightConst = leftCoef * solution + leftConst - rightCoef * solution;
+      const rightSign = rightConst >= 0 ? `+${rightConst}` : `${rightConst}`;
+      return {
+        topic: 'equations', difficulty, type: 'input',
+        prompt: `Tentukan \\(x\\) jika \\(${base}^{${leftCoef}x+${leftConst}}=${base}^{${rightCoef}x${rightSign}}\\).`,
+        answer: String(solution),
+        explanation: `Samakan pangkat: \\(${leftCoef}x+${leftConst}=${rightCoef}x${rightSign}\\). Setelah dipindahkan dan disederhanakan diperoleh \\(x=${solution}\\).`
+      };
+    }
+
+    function generateFunctionQuestion(difficulty) {
+      if (difficulty === 'easy') {
+        const base = randomInt(2, 5), x = randomInt(0, 4), result = base ** x;
+        return {
+          topic: 'functions', difficulty, type: 'input',
+          prompt: `Diberikan \\(f(x)=${base}^{x}\\). Tentukan nilai \\(f(${x})\\).`,
+          answer: String(result),
+          explanation: `Substitusi \\(x=${x}\\): \\(f(${x})=${base}^{${x}}=${result}\\).`
+        };
+      }
+
+      if (difficulty === 'medium') {
+        const a = randomInt(2, 5), base = randomInt(2, 4), x = randomInt(1, 3), c = randomInt(-4, 4);
+        const value = a * (base ** x) + c;
+        const cText = c >= 0 ? `+${c}` : `${c}`;
+        return {
+          topic: 'functions', difficulty, type: 'input',
+          prompt: `Jika \\(f(x)=${a}\\cdot${base}^{x}${cText}\\), tentukan \\(f(${x})\\).`,
+          answer: String(value),
+          explanation: `\\(f(${x})=${a}\\cdot${base}^{${x}}${cText}=${a}\\cdot${base ** x}${cText}=${value}\\).`
+        };
+      }
+
+      const variant = pick(['range', 'inverseValue']);
+      if (variant === 'range') {
+        const base = randomInt(2, 5), k = randomInt(-4, 5);
+        const correct = `\\(y>${k}\\)`;
+        return {
+          topic: 'functions', difficulty, type: 'choice',
+          prompt: `Range fungsi \\(f(x)=${base}^{x}+${k}\\) adalah ....`,
+          choices: makeChoices(correct, [
+            `\\(y<${k}\\)`,
+            `\\(y\\ge ${k}\\)`,
+            `\\(y\\le ${k}\\)`
+          ]),
+          answer: correct,
+          explanation: `Karena \\(${base}^{x}>0\\) untuk setiap \\(x\\), maka \\(f(x)=${base}^{x}+${k}>${k}\\). Jadi range-nya \\(y>${k}\\).`
+        };
+      }
+
+      const base = pick([2, 3, 4]);
+      const x = randomInt(1, 4);
+      const y = base ** x;
+      return {
+        topic: 'functions', difficulty, type: 'input',
+        prompt: `Untuk fungsi \\(f(x)=${base}^{x}\\), diketahui \\(f(x)=${y}\\). Tentukan nilai \\(x\\).`,
+        answer: String(x),
+        explanation: `Karena \\(${y}=${base}^{${x}}\\), maka \\(${base}^{x}=${base}^{${x}}\\), sehingga \\(x=${x}\\).`
+      };
+    }
+
+    function generateGraphQuestion(difficulty) {
+      const variant = difficulty === 'easy'
+        ? 'growthDecay'
+        : difficulty === 'medium'
+          ? pick(['point', 'asymptote'])
+          : pick(['transformation', 'compare']);
+
+      if (variant === 'growthDecay') {
+        const growth = Math.random() < 0.5;
+        const base = growth ? randomInt(2, 4) : pick([0.25, 0.5, 0.75]);
+        const answer = growth ? 'Pertumbuhan eksponen' : 'Peluruhan eksponen';
+        return {
+          topic: 'graphs', difficulty, type: 'choice',
+          prompt: `Perhatikan grafik \\(f(x)=${formatNumber(base)}^{x}\\). Grafik tersebut menunjukkan ....`,
+          choices: makeChoices(answer, ['Pertumbuhan linear', 'Peluruhan linear', growth ? 'Peluruhan eksponen' : 'Pertumbuhan eksponen']),
+          answer,
+          explanation: growth
+            ? `Karena basis \\(${formatNumber(base)}>1\\), grafik naik dari kiri ke kanan sehingga merupakan pertumbuhan eksponen.`
+            : `Karena \\(0<${formatNumber(base)}<1\\), grafik turun dari kiri ke kanan sehingga merupakan peluruhan eksponen.`,
+          graph: { base, a: 1, h: 0, k: 0 }
+        };
+      }
+
+      if (variant === 'point') {
+        const base = randomInt(2, 4), x = randomInt(-1, 2), y = base ** x;
+        const correct = `\\((${x},${formatNumber(y)})\\)`;
+        return {
+          topic: 'graphs', difficulty, type: 'choice',
+          prompt: `Titik manakah yang terletak pada grafik \\(f(x)=${base}^{x}\\)?`,
+          choices: makeChoices(correct, [
+            `\\((${x},${formatNumber(y + 1)})\\)`,
+            `\\((${x + 1},${formatNumber(y)})\\)`,
+            `\\((${x},${formatNumber(-y)})\\)`
+          ]),
+          answer: correct,
+          explanation: `Substitusi \\(x=${x}\\) memberi \\(f(${x})=${base}^{${x}}=${formatNumber(y)}\\), sehingga titiknya \\(${correct}\\).`,
+          graph: { base, a: 1, h: 0, k: 0, highlight: { x, y } }
+        };
+      }
+
+      if (variant === 'asymptote') {
+        const base = randomInt(2, 4), k = randomInt(-3, 4);
+        const correct = `\\(y=${k}\\)`;
+        return {
+          topic: 'graphs', difficulty, type: 'choice',
+          prompt: `Asimtot horizontal grafik \\(f(x)=${base}^{x}+${k}\\) adalah ....`,
+          choices: makeChoices(correct, [`\\(x=${k}\\)`, '\\(y=0\\)', `\\(x=0\\)`]),
+          answer: correct,
+          explanation: `Grafik dasar \\(y=${base}^{x}\\) memiliki asimtot \\(y=0\\). Pergeseran vertikal sebesar \\(${k}\\) mengubah asimtot menjadi \\(y=${k}\\).`,
+          graph: { base, a: 1, h: 0, k }
+        };
+      }
+
+      if (variant === 'compare') {
+        const base = randomInt(2, 4), a = -1;
+        const answer = 'Refleksi terhadap sumbu-x';
+        return {
+          topic: 'graphs', difficulty, type: 'choice',
+          prompt: `Dibandingkan grafik \\(y=${base}^{x}\\), grafik \\(y=-${base}^{x}\\) merupakan hasil ....`,
+          choices: makeChoices(answer, ['Refleksi terhadap sumbu-y', 'Translasi ke atas', 'Translasi ke kanan']),
+          answer,
+          explanation: `Tanda negatif di depan fungsi mengubah setiap nilai \\(y\\) menjadi \\(-y\\), sehingga grafik dicerminkan terhadap sumbu-x.`,
+          graph: { base, a, h: 0, k: 0 }
+        };
+      }
+
+      const base = randomInt(2, 4), h = randomInt(1, 3), k = randomInt(-2, 3);
+      const correct = `Ke kanan ${h} satuan dan ${k >= 0 ? `ke atas ${k}` : `ke bawah ${Math.abs(k)}`} satuan`;
+      return {
+        topic: 'graphs', difficulty, type: 'choice',
+        prompt: `Grafik \\(f(x)=${base}^{x-${h}}${k >= 0 ? `+${k}` : k}\\) diperoleh dari grafik \\(y=${base}^{x}\\) melalui translasi ....`,
+        choices: makeChoices(correct, [
+          `Ke kiri ${h} satuan dan ${k >= 0 ? `ke atas ${k}` : `ke bawah ${Math.abs(k)}`} satuan`,
+          `Ke kanan ${h} satuan dan ${k >= 0 ? `ke bawah ${k}` : `ke atas ${Math.abs(k)}`} satuan`,
+          `Ke kiri ${h} satuan dan ${k >= 0 ? `ke bawah ${k}` : `ke atas ${Math.abs(k)}`} satuan`
+        ]),
+        answer: correct,
+        explanation: `Bentuk \\(y=b^{x-h}+k\\) menggeser grafik ke kanan \\(h\\) satuan dan secara vertikal sebesar \\(k\\).`,
+        graph: { base, a: 1, h, k }
+      };
+    }
+
+    const GENERATORS = {
+      definition: generateDefinitionQuestion,
+      properties: generatePropertiesQuestion,
+      equations: generateEquationQuestion,
+      functions: generateFunctionQuestion,
+      graphs: generateGraphQuestion
+    };
+
+    function generateQuestion() {
+      const topic = pick(state.selectedTopics);
+      const difficulty = weightedDifficulty();
+      return GENERATORS[topic](difficulty);
+    }
+
+    function normalizeAnswer(value) {
+      return String(value)
+        .trim()
+        .toLowerCase()
+        .replaceAll(' ', '')
+        .replace(',', '.');
+    }
+
+    function isAnswerCorrect(question, userAnswer) {
+      if (question.type === 'choice') {
+        return String(userAnswer) === String(question.answer);
+      }
+      const expected = normalizeAnswer(question.answer);
+      const actual = normalizeAnswer(userAnswer);
+      if (expected === actual) return true;
+      const expectedNum = Number(expected);
+      const actualNum = Number(actual);
+      return Number.isFinite(expectedNum) && Number.isFinite(actualNum) && Math.abs(expectedNum - actualNum) < 1e-9;
+    }
+
+    function startQuiz(useExistingSettings = false) {
+      const selected = useExistingSettings ? state.selectedTopics : getSelectedTopics();
+      if (!selected.length) {
+        showToast('Pilih minimal satu materi.');
+        return;
+      }
+
+      const count = useExistingSettings
+        ? state.totalQuestions
+        : Math.max(5, Math.min(50, Number($('#questionCount').value) || 15));
+
+      state.selectedTopics = selected;
+      state.totalQuestions = count;
+      state.playerName = useExistingSettings ? state.playerName : $('#playerName').value.trim();
+      state.currentIndex = 0;
+      state.currentQuestion = null;
+      state.selectedChoice = null;
+      state.answered = false;
+      state.score = 0;
+      state.correct = 0;
+      state.wrong = 0;
+      state.skipped = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.topicStats = Object.fromEntries(selected.map((topic) => [topic, { asked: 0, correct: 0 }]));
+
+      elements.selectedTopicsList.innerHTML = selected
+        .map((topic) => `<div class="mini-topic"><span>${TOPICS[topic]}</span><b id="mini-${topic}">0/0</b></div>`)
+        .join('');
+
+      showScreen(elements.quizScreen);
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      state.currentQuestion = generateQuestion();
+      state.selectedChoice = null;
+      state.answered = false;
+      state.topicStats[state.currentQuestion.topic].asked += 1;
+
+      elements.questionNumber.textContent = `Soal ${state.currentIndex + 1} dari ${state.totalQuestions}`;
+      elements.topicBadge.textContent = TOPICS[state.currentQuestion.topic];
+
+      const diff = DIFFICULTY[state.currentQuestion.difficulty];
+      elements.difficultyBadge.className = `badge ${diff.className}`;
+      elements.difficultyBadge.textContent = `${diff.label} · ${diff.points} poin`;
+
+      elements.questionPrompt.innerHTML = state.currentQuestion.prompt;
+      elements.feedbackBox.className = 'feedback';
+      elements.feedbackTitle.textContent = '';
+      elements.feedbackText.innerHTML = '';
+      elements.checkBtn.style.display = '';
+      elements.nextBtn.style.display = 'none';
+      elements.skipBtn.disabled = false;
+
+      renderAnswerArea(state.currentQuestion);
+      renderGraph(state.currentQuestion.graph || null);
+      updateStats();
+      renderMath(elements.questionCard || elements.quizScreen);
+    }
+
+    function renderAnswerArea(question) {
+      if (question.type === 'choice') {
+        elements.answerArea.innerHTML = question.choices.map((choice, index) => `
+          <button type="button" class="choice" data-choice-index="${index}">
+            <span class="choice-letter">${String.fromCharCode(65 + index)}</span>
+            <span class="choice-text">${choice}</span>
+          </button>
+        `).join('');
+
+        $$('.choice').forEach((button) => {
+          button.addEventListener('click', () => {
+            if (state.answered) return;
+            $$('.choice').forEach((item) => item.classList.remove('selected'));
+            button.classList.add('selected');
+            state.selectedChoice = question.choices[Number(button.dataset.choiceIndex)];
+          });
+        });
+      } else {
+        elements.answerArea.innerHTML = `
+          <div class="input-answer">
+            <input id="textAnswer" type="text" inputmode="decimal" autocomplete="off" placeholder="Ketik jawabanmu di sini" />
+          </div>
+        `;
+        $('#textAnswer').addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' && !state.answered) checkAnswer();
+        });
+        setTimeout(() => $('#textAnswer')?.focus(), 80);
+      }
+    }
+
+    function checkAnswer() {
+      if (state.answered) return;
+
+      const question = state.currentQuestion;
+      const userAnswer = question.type === 'choice'
+        ? state.selectedChoice
+        : $('#textAnswer')?.value;
+
+      if (userAnswer === null || userAnswer === undefined || String(userAnswer).trim() === '') {
+        showToast('Masukkan atau pilih jawaban terlebih dahulu.');
+        return;
+      }
+
+      const correct = isAnswerCorrect(question, userAnswer);
+      state.answered = true;
+      elements.skipBtn.disabled = true;
+
+      if (correct) {
+        const basePoints = DIFFICULTY[question.difficulty].points;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        const streakBonus = Math.min(10, Math.max(0, state.streak - 1) * 2);
+        state.score += basePoints + streakBonus;
+        state.correct += 1;
+        state.topicStats[question.topic].correct += 1;
+        showFeedback(true, `Benar! +${basePoints + streakBonus} poin`, question.explanation);
+      } else {
+        state.wrong += 1;
+        state.streak = 0;
+        showFeedback(false, 'Jawaban belum tepat', `${question.explanation}<br><b>Jawaban benar:</b> ${question.answer}`);
+      }
+
+      markAnswers(question, userAnswer, correct);
+      elements.checkBtn.style.display = 'none';
+      elements.nextBtn.style.display = '';
+      elements.nextBtn.textContent = state.currentIndex + 1 >= state.totalQuestions ? 'Lihat Hasil' : 'Soal Berikutnya';
+      updateStats();
+      renderMath(elements.quizScreen);
+    }
+
+    function markAnswers(question, userAnswer, correct) {
+      if (question.type === 'choice') {
+        $$('.choice').forEach((button) => {
+          button.disabled = true;
+          const value = question.choices[Number(button.dataset.choiceIndex)];
+          if (String(value) === String(question.answer)) button.classList.add('correct');
+          if (!correct && String(value) === String(userAnswer)) button.classList.add('wrong');
+        });
+      } else {
+        const input = $('#textAnswer');
+        if (input) {
+          input.disabled = true;
+          input.style.borderColor = correct ? 'var(--success)' : 'var(--danger)';
+          input.style.background = correct ? 'var(--success-soft)' : 'var(--danger-soft)';
+        }
+      }
+    }
+
+    function showFeedback(correct, title, explanation) {
+      elements.feedbackBox.className = `feedback visible ${correct ? 'correct' : 'wrong'}`;
+      elements.feedbackTitle.textContent = title;
+      elements.feedbackText.innerHTML = explanation;
+    }
+
+    function nextQuestion() {
+      if (!state.answered) return;
+      state.currentIndex += 1;
+      if (state.currentIndex >= state.totalQuestions) {
+        finishQuiz();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function skipQuestion() {
+      if (state.answered) return;
+      state.skipped += 1;
+      state.wrong += 1;
+      state.streak = 0;
+      state.currentIndex += 1;
+      if (state.currentIndex >= state.totalQuestions) finishQuiz();
+      else loadQuestion();
+    }
+
+    function updateStats() {
+      elements.scoreText.textContent = state.score;
+      elements.streakText.textContent = `${state.streak} 🔥`;
+      elements.correctText.textContent = state.correct;
+      elements.wrongText.textContent = state.wrong;
+
+      const completed = state.currentIndex + (state.answered ? 1 : 0);
+      elements.progressText.textContent = `${Math.min(completed, state.totalQuestions)}/${state.totalQuestions}`;
+      elements.progressFill.style.width = `${(Math.min(completed, state.totalQuestions) / state.totalQuestions) * 100}%`;
+
+      state.selectedTopics.forEach((topic) => {
+        const stat = state.topicStats[topic];
+        const node = $(`#mini-${topic}`);
+        if (node) node.textContent = `${stat.correct}/${stat.asked}`;
+      });
+    }
+
+    function finishQuiz() {
+      const accuracy = state.totalQuestions ? Math.round((state.correct / state.totalQuestions) * 100) : 0;
+      const name = state.playerName ? `, ${escapeHtml(state.playerName)}` : '';
+
+      $('#resultTitle').textContent = accuracy >= 85
+        ? `Luar biasa${name}!`
+        : accuracy >= 65
+          ? `Kerja bagus${name}!`
+          : `Tetap semangat${name}!`;
+
+      $('#resultMessage').textContent = accuracy >= 85
+        ? 'Penguasaan materi eksponenmu sangat baik. Pertahankan konsistensinya.'
+        : accuracy >= 65
+          ? 'Dasarmu sudah cukup kuat. Perhatikan kembali soal yang melibatkan beberapa sifat sekaligus.'
+          : 'Ulangi latihan secara bertahap dan baca pembahasan pada setiap soal.';
+
+      $('#finalScore').textContent = state.score;
+      $('#finalCorrect').textContent = `${state.correct}/${state.totalQuestions}`;
+      $('#finalAccuracy').textContent = `${accuracy}%`;
+      $('#finalBestStreak').textContent = state.bestStreak;
+      showScreen(elements.resultScreen);
+    }
+
+    function resetToHome() {
+      showScreen(elements.startScreen);
+    }
+
+    function resetAll() {
+      $$('#topicList input').forEach((input) => { input.checked = true; });
+      $('#questionCount').value = 15;
+      $('#playerName').value = '';
+      Object.assign(state, {
+        selectedTopics: [], totalQuestions: 15, currentIndex: 0, currentQuestion: null,
+        selectedChoice: null, answered: false, score: 0, correct: 0, wrong: 0,
+        skipped: 0, streak: 0, bestStreak: 0, topicStats: {}, playerName: ''
+      });
+      showScreen(elements.startScreen);
+      showToast('Pengaturan telah direset.');
+    }
+
+    function buildGraphFormula(config) {
+      const { base, a = 1, h = 0, k = 0 } = config;
+      const coef = a === -1 ? '-' : a !== 1 ? `${formatNumber(a)}\\cdot` : '';
+      const exponent = `x${h > 0 ? `-${h}` : h < 0 ? `+${Math.abs(h)}` : ''}`;
+      const shift = k > 0 ? `+${k}` : k < 0 ? `${k}` : '';
+      return `f(x)=${coef}${formatNumber(base)}^{${exponent}}${shift}`;
+    }
+
+    function renderGraph(graph) {
+      if (!graph) {
+        elements.graphArea.classList.remove('visible');
+        elements.graphFormula.innerHTML = '';
+        return;
+      }
+
+      elements.graphArea.classList.add('visible');
+      elements.graphFormula.innerHTML = `\\(${buildGraphFormula(graph)}\\)`;
+      renderMath(elements.graphArea);
+      requestAnimationFrame(() => drawExponentialGraph(elements.graphCanvas, graph));
+    }
+
+    function drawExponentialGraph(canvas, config) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(320, Math.floor(rect.width));
+      const height = Math.max(240, Math.floor(rect.height));
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const { base, a = 1, h = 0, k = 0, highlight = null } = config;
+      const xMin = -5, xMax = 5;
+      const samples = [];
+      for (let i = 0; i <= 500; i++) {
+        const x = xMin + (i / 500) * (xMax - xMin);
+        const y = a * (base ** (x - h)) + k;
+        if (Number.isFinite(y) && Math.abs(y) < 1e5) samples.push({ x, y });
+      }
+
+      let yMin = Math.min(k - 2, ...samples.map((p) => p.y));
+      let yMax = Math.max(k + 2, ...samples.map((p) => p.y));
+      if (yMax - yMin < 6) { yMin -= 3; yMax += 3; }
+      const pad = (yMax - yMin) * 0.08;
+      yMin -= pad;
+      yMax += pad;
+      yMin = Math.max(yMin, -20);
+      yMax = Math.min(yMax, 30);
+
+      const margin = { left: 48, right: 18, top: 18, bottom: 38 };
+      const plotW = width - margin.left - margin.right;
+      const plotH = height - margin.top - margin.bottom;
+      const xToPx = (x) => margin.left + ((x - xMin) / (xMax - xMin)) * plotW;
+      const yToPx = (y) => margin.top + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = '#e7ebf2';
+      ctx.lineWidth = 1;
+      ctx.font = '12px system-ui';
+      ctx.fillStyle = '#68758a';
+
+      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+        const px = xToPx(x);
+        ctx.beginPath(); ctx.moveTo(px, margin.top); ctx.lineTo(px, margin.top + plotH); ctx.stroke();
+        if (x !== 0) ctx.fillText(String(x), px - 4, margin.top + plotH + 20);
+      }
+
+      const yStepRaw = (yMax - yMin) / 6;
+      const yStep = yStepRaw > 5 ? 5 : yStepRaw > 2 ? 2 : yStepRaw > 1 ? 1 : 0.5;
+      for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax; y += yStep) {
+        const py = yToPx(y);
+        ctx.beginPath(); ctx.moveTo(margin.left, py); ctx.lineTo(margin.left + plotW, py); ctx.stroke();
+        if (Math.abs(y) > 1e-9) ctx.fillText(formatNumber(y), 8, py + 4);
+      }
+
+      ctx.strokeStyle = '#7d899c';
+      ctx.lineWidth = 1.5;
+      if (0 >= xMin && 0 <= xMax) {
+        const px = xToPx(0);
+        ctx.beginPath(); ctx.moveTo(px, margin.top); ctx.lineTo(px, margin.top + plotH); ctx.stroke();
+      }
+      if (0 >= yMin && 0 <= yMax) {
+        const py = yToPx(0);
+        ctx.beginPath(); ctx.moveTo(margin.left, py); ctx.lineTo(margin.left + plotW, py); ctx.stroke();
+      }
+
+      if (k >= yMin && k <= yMax) {
+        ctx.save();
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = '#9a6300';
+        ctx.lineWidth = 1.5;
+        const py = yToPx(k);
+        ctx.beginPath(); ctx.moveTo(margin.left, py); ctx.lineTo(margin.left + plotW, py); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#9a6300';
+        ctx.fillText(`asimtot y=${formatNumber(k)}`, margin.left + 8, py - 7);
+      }
+
+      ctx.beginPath();
+      let started = false;
+      for (const point of samples) {
+        if (point.y < yMin || point.y > yMax) { started = false; continue; }
+        const px = xToPx(point.x), py = yToPx(point.y);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#3457d5';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      if (highlight && highlight.y >= yMin && highlight.y <= yMax) {
+        const px = xToPx(highlight.x), py = yToPx(highlight.y);
+        ctx.fillStyle = '#c23232';
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    elements.startBtn.addEventListener('click', () => startQuiz(false));
+    elements.checkBtn.addEventListener('click', checkAnswer);
+    elements.nextBtn.addEventListener('click', nextQuestion);
+    elements.skipBtn.addEventListener('click', skipQuestion);
+    elements.homeBtn.addEventListener('click', resetToHome);
+    elements.resetBtn.addEventListener('click', resetAll);
+    elements.retryBtn.addEventListener('click', resetToHome);
+    elements.sameTopicsBtn.addEventListener('click', () => startQuiz(true));
+
+    window.addEventListener('resize', () => {
+      if (state.currentQuestion?.graph && elements.quizScreen.classList.contains('active')) {
+        drawExponentialGraph(elements.graphCanvas, state.currentQuestion.graph);
+      }
+    });
+  </script>
+</body>
+</html>
