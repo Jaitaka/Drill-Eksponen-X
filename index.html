@@ -527,7 +527,7 @@
             <label class="topic-option">
               <input type="checkbox" value="properties" checked />
               <span class="topic-icon">2</span>
-              <span class="topic-copy"><strong>Sifat-Sifat Eksponen</strong><small>Perkalian, pembagian, pangkat nol dan negatif</small></span>
+              <span class="topic-copy"><strong>Sifat-Sifat Eksponen</strong><small>Bilangan dan bentuk aljabar: perkalian, pembagian, pangkat nol, negatif, dan pangkat bertingkat</small></span>
               <span class="topic-tag">Operasi</span>
             </label>
             <label class="topic-option">
@@ -836,10 +836,10 @@
 
     function generatePropertiesQuestion(difficulty) {
       const variants = difficulty === 'easy'
-        ? ['multiply', 'powerZero']
+        ? ['multiply', 'powerZero', 'algebraMultiply']
         : difficulty === 'medium'
-          ? ['divide', 'powerPower', 'negative']
-          : ['combined', 'fractionNegative'];
+          ? ['divide', 'powerPower', 'negative', 'algebraDivide', 'algebraPowerProduct', 'fractionNegative']
+          : ['combined', 'algebraCombined', 'algebraNegative', 'bigExponentFraction', 'complexFixed1', 'complexFixed2', 'complexFixed3', 'complexFixed4', 'fractionalExponentQuotient', 'differenceQuotient'];
       const variant = pick(variants);
 
       if (variant === 'multiply') {
@@ -864,6 +864,24 @@
         };
       }
 
+      if (variant === 'algebraMultiply') {
+        const variable = pick(['x', 'a', 'm']);
+        const p = randomInt(2, 6), q = randomInt(2, 6);
+        const exponent = p + q;
+        const correct = `\\(${variable}^{${exponent}}\\)`;
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Sederhanakan bentuk aljabar \\(${variable}^{${p}}\\cdot ${variable}^{${q}}\\).`,
+          choices: makeChoices(correct, [
+            `\\(${variable}^{${exponent + 1}}\\)`,
+            `\\(${variable}^{${exponent - 1}}\\)`,
+            `\\(2${variable}^{${exponent}}\\)`
+          ]),
+          answer: correct,
+          explanation: `Karena basis variabelnya sama, pangkat dijumlahkan: \\(${variable}^{${p}}\\cdot ${variable}^{${q}}=${variable}^{${p}+${q}}=${variable}^{${exponent}}\\).`
+        };
+      }
+
       if (variant === 'divide') {
         const base = randomInt(2, 7), n = randomInt(2, 5), m = randomInt(n + 1, n + 6);
         const answer = String(m - n);
@@ -883,6 +901,41 @@
           prompt: `Jika \\(( ${base}^{${m}} )^{${n}}=${base}^{p}\\), tentukan nilai \\(p\\).`,
           answer,
           explanation: `Pangkat dipangkatkan berarti pangkat dikalikan: \\((a^m)^n=a^{mn}\\). Jadi \\(p=${m}\\times${n}=${answer}\\).`
+        };
+      }
+
+      if (variant === 'algebraDivide') {
+        const p = randomInt(4, 9), q = randomInt(3, 8);
+        const r = randomInt(1, p - 1), s = randomInt(1, q - 1);
+        const xExp = p - r, yExp = q - s;
+        const correct = `\\(x^{${xExp}}y^{${yExp}}\\)`;
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Sederhanakan \\(\\dfrac{x^{${p}}y^{${q}}}{x^{${r}}y^{${s}}}\\).`,
+          choices: makeChoices(correct, [
+            `\\(x^{${p + r}}y^{${q + s}}\\)`,
+            `\\(x^{${xExp}}y^{${q + s}}\\)`,
+            `\\(x^{${p + r}}y^{${yExp}}\\)`
+          ]),
+          answer: correct,
+          explanation: `Pada pembagian dengan basis sama, pangkat dikurangkan: \\(x^{${p}-${r}}y^{${q}-${s}}=x^{${xExp}}y^{${yExp}}\\).`
+        };
+      }
+
+      if (variant === 'algebraPowerProduct') {
+        const p = randomInt(1, 4), q = randomInt(1, 4), n = randomInt(2, 4);
+        const xExp = p * n, yExp = q * n;
+        const correct = `\\(x^{${xExp}}y^{${yExp}}\\)`;
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Sederhanakan \\(\\left(x^{${p}}y^{${q}}\\right)^{${n}}\\).`,
+          choices: makeChoices(correct, [
+            `\\(x^{${xExp + 1}}y^{${yExp}}\\)`,
+            `\\(x^{${xExp}}y^{${yExp + 1}}\\)`,
+            `\\(x^{${xExp + n}}y^{${yExp + n}}\\)`
+          ]),
+          answer: correct,
+          explanation: `Pangkat di luar kurung dikalikan dengan setiap pangkat di dalam kurung: \\(\\left(x^{${p}}y^{${q}}\\right)^{${n}}=x^{${p}\\cdot${n}}y^{${q}\\cdot${n}}=x^{${xExp}}y^{${yExp}}\\).`
         };
       }
 
@@ -920,6 +973,158 @@
         };
       }
 
+      if (variant === 'bigExponentFraction') {
+        const base = pick([2, 3, 4]);
+        const shift = pick([2, 3]);
+        const n = pick([11, 21, 101, 2011]);
+        const k = randomInt(2, 5);
+        const result = (base ** shift) - 1;
+        const constant = k * result;
+        return {
+          topic: 'properties', difficulty, type: 'input',
+          prompt: `Tentukan hasil dari \\(\\dfrac{${base}^{${n + shift}}-${base}^{${n}}+${constant}}{${base}^{${n}}+${k}}\\).`,
+          answer: String(result),
+          explanation: `Faktorkan \\(${base}^{${n}}\\): \\[${base}^{${n + shift}}-${base}^{${n}}+${constant}=${base}^{${n}}(${base}^{${shift}}-1)+${constant}.\\] Karena \\(${constant}=${k}(${base}^{${shift}}-1)\\), pembilang menjadi \\(${base}^{${shift}}-1)(${base}^{${n}}+${k})\\). Setelah dibagi dengan \\(${base}^{${n}}+${k}\\), hasilnya adalah \\(${base}^{${shift}}-1=${result}\\).`
+        };
+      }
+
+      if (variant === 'complexFixed1') {
+        const correct = `\\(\\dfrac{q^{6}}{p^{6}r^{4}}\\)`;
+        const distractors = [
+          `\\(\\dfrac{p^{6}}{q^{5}r^{4}}\\)`,
+          `\\(\\dfrac{p^{6}}{q^{6}r^{2}}\\)`,
+          `\\(\\dfrac{p^{3}}{q^{5}r^{2}}\\)`,
+          `\\(\\dfrac{q^{5}p^{6}}{r^{2}}\\)`
+        ];
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Bentuk sederhana dari \\(\\left(\\dfrac{p^{-2}q^{2}r}{pq^{-1}r^{3}}\\right)^{2}\\) adalah ....`,
+          choices: shuffle([correct, ...distractors]),
+          answer: correct,
+          explanation: `Di dalam kurung, pangkat pada pembilang dan penyebut dikurangkan: \\(p^{-2-1}q^{2-(-1)}r^{1-3}=p^{-3}q^{3}r^{-2}=\\dfrac{q^{3}}{p^{3}r^{2}}\\). Setelah dikuadratkan, diperoleh \\(\\dfrac{q^{6}}{p^{6}r^{4}}\\).`
+        };
+      }
+
+      if (variant === 'complexFixed2') {
+        const correct = `\\(\\dfrac{5^{6}a^{4}}{b^{18}}\\)`;
+        const distractors = [
+          `\\(5^{6}a^{4}b^{2}\\)`,
+          `\\(5^{2}a^{4}b^{2}\\)`,
+          `\\(5^{6}a^{4}b^{-1}\\)`,
+          `\\(5^{6}a^{9}b^{-1}\\)`
+        ];
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Bentuk sederhana dari \\(\\dfrac{(5a^{3}b^{-2})^{4}}{(5a^{-4}b^{-5})^{-2}}\\) adalah ....`,
+          choices: shuffle([correct, ...distractors]),
+          answer: correct,
+          explanation: `Bagian atas menjadi \\(5^{4}a^{12}b^{-8}\\). Bagian bawah menjadi \\(5^{-2}a^{8}b^{10}\\). Ketika dibagi, pangkat dikurangkan: \\(5^{4-(-2)}a^{12-8}b^{-8-10}=5^{6}a^{4}b^{-18}=\\dfrac{5^{6}a^{4}}{b^{18}}\\).`
+        };
+      }
+
+      if (variant === 'complexFixed3') {
+        const correct = `\\(\\dfrac{3b^{3}}{a^{3}c}\\)`;
+        const distractors = [
+          `\\(\\dfrac{3a^{3}}{b^{3}c}\\)`,
+          `\\(\\dfrac{a^{3}c}{3b^{3}}\\)`,
+          `\\(\\dfrac{b^{3}c}{3a^{3}}\\)`,
+          `\\(\\dfrac{3a^{3}b^{3}}{c}\\)`
+        ];
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Bentuk sederhana dari \\(\\left(\\dfrac{9a^{2}b^{-1}c^{3}}{27a^{-1}b^{2}c^{2}}\\right)^{-1}\\) adalah ....`,
+          choices: shuffle([correct, ...distractors]),
+          answer: correct,
+          explanation: `Sederhanakan bagian dalam terlebih dahulu: \\(\\dfrac{9}{27}a^{2-(-1)}b^{-1-2}c^{3-2}=\\dfrac{1}{3}a^{3}b^{-3}c=\\dfrac{a^{3}c}{3b^{3}}\\). Karena seluruh bentuk berpangkat \\(-1\\), hasilnya dibalik menjadi \\(\\dfrac{3b^{3}}{a^{3}c}\\).`
+        };
+      }
+
+
+      if (variant === 'complexFixed4') {
+        const correct = `\\(\\dfrac{1}{a^{5}b}\\)`;
+        const distractors = [
+          `\\(\\dfrac{a}{bc^{2}}\\)`,
+          `\\(\\dfrac{b}{a^{3}c^{2}}\\)`,
+          `\\(\\dfrac{b}{a^{2}c^{2}}\\)`,
+          `\\(\\dfrac{1}{a^{5}b^{2}}\\)`
+        ];
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Bentuk sederhana dari \\(\\dfrac{(a^{-2}b^{-1}c^{-3})^{-2}}{(a^{3}bc^{2})^{3}}\\) adalah ....`,
+          choices: shuffle([correct, ...distractors]),
+          answer: correct,
+          explanation: `Bagian atas menjadi \\(a^{4}b^{2}c^{6}\\), sedangkan bagian bawah menjadi \\(a^{9}b^{3}c^{6}\\). Saat dibagi, pangkat dikurangkan: \\(a^{4-9}b^{2-3}c^{6-6}=a^{-5}b^{-1}=\\dfrac{1}{a^{5}b}\\).`
+        };
+      }
+
+      if (variant === 'fractionalExponentQuotient') {
+        const correct = `\\(15^{5}\\)`;
+        const distractors = [
+          `\\(15^{6}\\)`,
+          `\\(15^{8}\\)`,
+          `\\(30^{5}\\)`,
+          `\\(30^{6}\\)`
+        ];
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Bentuk sederhana dari \\(\\dfrac{3^{-\\frac{1}{2}}\\cdot 5^{-\\frac{2}{3}}\\cdot 15^{-1}}{3^{-\\frac{7}{2}}\\cdot 5^{-\\frac{11}{3}}\\cdot 15^{-3}}\\) adalah ....`,
+          choices: shuffle([correct, ...distractors]),
+          answer: correct,
+          explanation: `Pada pembagian, pangkat dikurangkan. Maka diperoleh \\(3^{-\\frac{1}{2}-(-\\frac{7}{2})}\\cdot 5^{-\\frac{2}{3}-(-\\frac{11}{3})}\\cdot 15^{-1-(-3)}=3^{3}\\cdot 5^{3}\\cdot 15^{2}=(3\\cdot 5)^{3}\\cdot 15^{2}=15^{5}\\).`
+        };
+      }
+
+      if (variant === 'differenceQuotient') {
+        const correct = `\\(a^{-2}+b^{-2}\\)`;
+        const distractors = [
+          `\\(a^{-6}-b^{-6}\\)`,
+          `\\(a^{-2}-b^{-2}\\)`,
+          `\\(a^{2}+b^{2}\\)`,
+          `\\(a^{2}-b^{2}\\)`
+        ];
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Bentuk \\(\\dfrac{a^{-4}-b^{-4}}{a^{-2}-b^{-2}}\\) dapat disederhanakan menjadi ....`,
+          choices: shuffle([correct, ...distractors]),
+          answer: correct,
+          explanation: `Misalkan \\(u=a^{-2}\\) dan \\(v=b^{-2}\\). Maka \\(\\dfrac{a^{-4}-b^{-4}}{a^{-2}-b^{-2}}=\\dfrac{u^{2}-v^{2}}{u-v}=u+v=a^{-2}+b^{-2}\\).`
+        };
+      }
+
+      if (variant === 'algebraCombined') {
+        const p = randomInt(2, 4), q = randomInt(1, 3), n = randomInt(2, 3);
+        const r = randomInt(1, p * n - 1), s = randomInt(1, q * n - 1);
+        const xExp = p * n - r, yExp = q * n - s;
+        const correct = `\\(x^{${xExp}}y^{${yExp}}\\)`;
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Sederhanakan \\(\\dfrac{\\left(x^{${p}}y^{${q}}\\right)^{${n}}}{x^{${r}}y^{${s}}}\\).`,
+          choices: makeChoices(correct, [
+            `\\(x^{${xExp + 1}}y^{${yExp}}\\)`,
+            `\\(x^{${xExp}}y^{${yExp + 1}}\\)`,
+            `\\(x^{${p * n}}y^{${q * n}}\\)`
+          ]),
+          answer: correct,
+          explanation: `Pertama, \\(\\left(x^{${p}}y^{${q}}\\right)^{${n}}=x^{${p * n}}y^{${q * n}}\\). Setelah dibagi, pangkat dikurangkan: \\(x^{${p * n}-${r}}y^{${q * n}-${s}}=x^{${xExp}}y^{${yExp}}\\).`
+        };
+      }
+
+      if (variant === 'algebraNegative') {
+        const p = randomInt(1, 4), q = randomInt(1, 4);
+        const correct = `\\(\\dfrac{y^{${q}}}{x^{${p}}}\\)`;
+        return {
+          topic: 'properties', difficulty, type: 'choice',
+          prompt: `Ubah \\(x^{-${p}}y^{${q}}\\) menjadi bentuk yang hanya memiliki pangkat positif.`,
+          choices: makeChoices(correct, [
+            `\\(\\dfrac{x^{${p}}}{y^{${q}}}\\)`,
+            `\\(\\dfrac{1}{x^{${p}}y^{${q}}}\\)`,
+            `\\(-x^{${p}}y^{${q}}\\)`
+          ]),
+          answer: correct,
+          explanation: `Faktor \\(x^{-${p}}\\) dipindahkan ke penyebut menjadi \\(\\dfrac{1}{x^{${p}}}\\), sedangkan \\(y^{${q}}\\) tetap di pembilang. Jadi hasilnya \\(\\dfrac{y^{${q}}}{x^{${p}}}\\).`
+        };
+      }
+
       const base = randomInt(2, 5);
       const a = randomInt(3, 6), b = randomInt(1, a - 1), c = randomInt(2, 4);
       const answer = String((a - b) * c);
@@ -933,40 +1138,82 @@
 
     function generateEquationQuestion(difficulty) {
       if (difficulty === 'easy') {
-        const base = randomInt(2, 7), x = randomInt(1, 7);
+        const base = randomInt(2, 7);
+        const x = randomInt(1, 7);
         return {
           topic: 'equations', difficulty, type: 'input',
           prompt: `Tentukan nilai \\(x\\) jika \\(${base}^{x}=${base}^{${x}}\\).`,
           answer: String(x),
-          explanation: `Karena kedua ruas mempunyai basis sama, pangkatnya sama. Jadi \\(x=${x}\\).`
+          explanation: `Karena kedua ruas mempunyai basis sama, pangkatnya juga harus sama. Jadi \\(x=${x}\\).`
         };
       }
 
       if (difficulty === 'medium') {
-        const base = pick([2, 3, 5]);
-        const solution = randomInt(1, 6);
-        const shift = randomInt(1, 5);
-        const targetExp = solution + shift;
+        const variant = pick(['sameBaseShift', 'differenceSquare']);
+
+        if (variant === 'sameBaseShift') {
+          const base = pick([2, 3, 5]);
+          const solution = randomInt(1, 6);
+          const shift = randomInt(1, 5);
+          const targetExp = solution + shift;
+          return {
+            topic: 'equations', difficulty, type: 'input',
+            prompt: `Tentukan \\(x\\) yang memenuhi \\(${base}^{x+${shift}}=${base}^{${targetExp}}\\).`,
+            answer: String(solution),
+            explanation: `Karena basis sama, maka pangkatnya sama: \\(x+${shift}=${targetExp}\\). Jadi \\(x=${targetExp}-${shift}=${solution}\\).`
+          };
+        }
+
+        const k = pick([2, 4, 6, 8]);
+        const correct = String(k * k + 2);
         return {
-          topic: 'equations', difficulty, type: 'input',
-          prompt: `Tentukan \\(x\\) yang memenuhi \\(${base}^{x+${shift}}=${base}^{${targetExp}}\\).`,
-          answer: String(solution),
-          explanation: `Basis sama, sehingga \\(x+${shift}=${targetExp}\\). Maka \\(x=${targetExp}-${shift}=${solution}\\).`
+          topic: 'equations', difficulty, type: 'choice',
+          prompt: `Diketahui \\(2^{x}-2^{-x}=${k}\\). Nilai \\(2^{2x}+2^{-2x}\\) adalah ....`,
+          choices: shuffle([correct, String(k * k), String(k * k + 1), String(k * k + 3), String(k * k + 4)]),
+          answer: correct,
+          explanation: `Misalkan \\(a=2^{x}\\) dan \\(b=2^{-x}\\), maka \\(ab=1\\). Dari \\((a-b)^{2}=a^{2}+b^{2}-2ab\\), diperoleh \\(a^{2}+b^{2}=(a-b)^{2}+2ab=${k}^{2}+2=${correct}\\). Jadi \\(2^{2x}+2^{-2x}=${correct}\\).`
         };
       }
 
-      const base = pick([2, 3, 5]);
-      const solution = randomInt(1, 5);
-      const leftCoef = randomInt(2, 4);
-      const rightCoef = randomInt(1, leftCoef - 1);
-      const leftConst = randomInt(0, 4);
-      const rightConst = leftCoef * solution + leftConst - rightCoef * solution;
-      const rightSign = rightConst >= 0 ? `+${rightConst}` : `${rightConst}`;
+      const variant = pick(['linearExponent', 'rootSumTransformed']);
+
+      if (variant === 'linearExponent') {
+        const base = pick([2, 3, 5]);
+        const solution = randomInt(1, 5);
+        const leftCoef = randomInt(2, 4);
+        const rightCoef = randomInt(1, leftCoef - 1);
+        const leftConst = randomInt(0, 4);
+        const rightConst = leftCoef * solution + leftConst - rightCoef * solution;
+        const rightSign = rightConst >= 0 ? `+${rightConst}` : `${rightConst}`;
+        return {
+          topic: 'equations', difficulty, type: 'input',
+          prompt: `Tentukan \\(x\\) jika \\(${base}^{${leftCoef}x+${leftConst}}=${base}^{${rightCoef}x${rightSign}}\\).`,
+          answer: String(solution),
+          explanation: `Karena basis sama, samakan pangkatnya: \\(${leftCoef}x+${leftConst}=${rightCoef}x${rightSign}\\). Setelah disederhanakan diperoleh \\(x=${solution}\\).`
+        };
+      }
+
+      const base = pick([2, 3]);
+      const m = randomInt(2, 3);
+      const n = randomInt(1, 3);
+      const x1 = randomInt(0, n);
+      const x2 = n - m - x1;
+      const sumX = x1 + x2;
+      const coef = pick([2, 3]);
+      const target = (base ** (m + x1)) + (base ** (n - x1));
+      const correct = String(coef * sumX);
+      const distractors = [
+        String(sumX),
+        String(coef * (m + n)),
+        String(coef * (m - n)),
+        String(coef * (n - m + 1))
+      ];
       return {
-        topic: 'equations', difficulty, type: 'input',
-        prompt: `Tentukan \\(x\\) jika \\(${base}^{${leftCoef}x+${leftConst}}=${base}^{${rightCoef}x${rightSign}}\\).`,
-        answer: String(solution),
-        explanation: `Samakan pangkat: \\(${leftCoef}x+${leftConst}=${rightCoef}x${rightSign}\\). Setelah dipindahkan dan disederhanakan diperoleh \\(x=${solution}\\).`
+        topic: 'equations', difficulty, type: 'choice',
+        prompt: `Akar-akar persamaan \\(${base}^{${m}+x}+${base}^{${n}-x}=${target}\\) adalah \\(x_{1}\\) dan \\(x_{2}\\). Nilai \\(${coef}x_{1}+${coef}x_{2}\\) adalah ....`,
+        choices: shuffle([correct, ...distractors.filter((v, i, arr) => arr.indexOf(v) === i && v !== correct)]).slice(0, 5),
+        answer: correct,
+        explanation: `Misalkan \\(t=${base}^{x}\\), maka persamaan menjadi \\(${base}^{${m}}t+${base}^{${n}}\\cdot t^{-1}=${target}\\). Setelah dikalikan \\(t\\), diperoleh persamaan kuadrat dengan akar \\(t_{1}=${base}^{x_{1}}\\) dan \\(t_{2}=${base}^{x_{2}}\\). Hasil kali akarnya adalah \\(t_{1}t_{2}=${base}^{${n - m}}\\), sehingga \\(${base}^{x_{1}+x_{2}}=${base}^{${n - m}}\\). Maka \\(x_{1}+x_{2}=${n - m}\\), sehingga \\(${coef}x_{1}+${coef}x_{2}=${coef}(${n - m})=${correct}\\).`
       };
     }
 
